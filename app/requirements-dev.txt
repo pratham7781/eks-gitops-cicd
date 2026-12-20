@@ -1,0 +1,4 @@
+# requirements-dev.txt - tools needed only for development and CI.
+# They are NOT installed in the Docker image (smaller image = fewer vulnerabilities).
+pytest>=8.0,<10.0
+ruff>=0.6,<1.0

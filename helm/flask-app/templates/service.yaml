@@ -1,0 +1,20 @@
+{{/*
+service.yaml - the Service = a stable "phone number" for the pods.
+Pods come and go (new IPs every time); the Service name/IP never changes and
+load-balances across all READY pods it finds with the selector labels.
+*/}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "flask-app.fullname" . }}
+  labels:
+    {{- include "flask-app.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "flask-app.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP

@@ -1,0 +1,9 @@
+# .gitattributes - store and check out text files with LF line endings.
+# Windows Git likes CRLF by default; CRLF breaks bash scripts inside Linux
+# containers/CI ("$'\r': command not found"). This file prevents that.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary

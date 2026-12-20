@@ -1,0 +1,35 @@
+# =============================================================================
+# values-dev.yaml - settings for the DEV environment. ArgoCD deploys the chart
+# with THIS file. It is the single source of truth for what runs in dev.
+#
+# !!! image.repository and image.tag are updated AUTOMATICALLY by GitHub Actions
+# (the "update-helm-values" job). Each CI run commits a new tag here, ArgoCD
+# notices the commit and rolls out the new version. To ROLL BACK, git revert
+# that commit - ArgoCD then deploys the previous tag.
+# =============================================================================
+image:
+  repository: "<ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/flask-gitops-app"
+  tag: "replace-me"
+
+env:
+  ENVIRONMENT: dev
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    # internet-facing = public ALB in the PUBLIC subnets (found via subnet tags)
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    # ip mode = ALB sends traffic straight to pod IPs (no extra NodePort hop)
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    # ALB health checks hit our /health endpoint
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/success-codes: "200"
+    alb.ingress.kubernetes.io/tags: Project=eks-gitops-cicd,Environment=dev
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 60

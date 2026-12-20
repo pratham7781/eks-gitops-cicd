@@ -1,0 +1,7 @@
+{{/* NOTES.txt - message Helm prints after install/upgrade. */}}
+{{ include "flask-app.fullname" . }} deployed to namespace {{ .Release.Namespace }} with image tag {{ .Values.image.tag }}.
+
+Get the public ALB address (takes 2-3 minutes to appear):
+  kubectl get ingress {{ include "flask-app.fullname" . }} -n {{ .Release.Namespace }}
+
+Then open:  http://<ADDRESS>/   and   http://<ADDRESS>/health

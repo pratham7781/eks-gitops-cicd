@@ -1,0 +1,11 @@
+# Chart.yaml - the "label on the box" for this Helm chart: name, chart version,
+# and app version. Helm = package manager for Kubernetes (like apt/npm, but for
+# YAML). A chart is a template; values files fill in the blanks per environment.
+apiVersion: v2
+name: flask-app
+description: Flask demo app deployed to EKS by ArgoCD (GitOps)
+type: application
+# Bump "version" when you change the chart templates themselves.
+version: 0.1.0
+# Informational only - the real image tag comes from values-dev.yaml (git SHA).
+appVersion: "1.0.0"

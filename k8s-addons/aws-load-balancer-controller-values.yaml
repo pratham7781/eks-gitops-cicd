@@ -1,0 +1,28 @@
+# =============================================================================
+# aws-load-balancer-controller-values.yaml - Helm values for the AWS Load
+# Balancer Controller (replaces ingress-nginx, which was retired in March 2026).
+#
+# What it does: watches Ingress objects with ingressClassName "alb" and creates
+# a real AWS Application Load Balancer for each one (plus target groups,
+# listeners and security groups). Delete the Ingress -> it deletes the ALB.
+#
+# clusterName, region and vpcId are passed by scripts/install-addons.sh
+# (read from terraform outputs), so this file has no account-specific values.
+# IAM permissions come from EKS Pod Identity (terraform/eks/lb-controller-iam.tf),
+# which is bound to this exact service account name.
+# =============================================================================
+replicaCount: 1   # 1 is enough for dev (default 2) - saves room on small nodes
+
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller   # MUST match the Pod Identity association
+
+# Only manage Services that explicitly ask for it (we only use Ingress anyway).
+enableServiceMutatorWebhook: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

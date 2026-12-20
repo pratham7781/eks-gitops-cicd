@@ -1,0 +1,8 @@
+# .helmignore - files Helm should NOT package into the chart (like .dockerignore).
+.git/
+.gitignore
+*.swp
+*.bak
+*.tmp
+.vscode/
+.idea/

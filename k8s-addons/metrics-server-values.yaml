@@ -1,0 +1,12 @@
+# =============================================================================
+# metrics-server-values.yaml - Helm values for metrics-server.
+# metrics-server collects CPU/memory usage from every node's kubelet every
+# ~15 seconds. "kubectl top" and the HPA (autoscaler) read these numbers.
+# Without it the HPA shows "<unknown>/60%" and never scales.
+# =============================================================================
+replicas: 1
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi

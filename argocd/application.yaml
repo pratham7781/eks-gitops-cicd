@@ -1,0 +1,47 @@
+# =============================================================================
+# application.yaml - tells Argo CD WHAT to deploy and WHERE.
+#
+#   source      = the Helm chart in YOUR GitHub repo (branch main) + values-dev.yaml
+#   destination = this same cluster, namespace "flask-app"
+#   syncPolicy:
+#     automated  -> deploy every new Git commit automatically (no button click)
+#     prune      -> if you delete a file/object from Git, delete it from the cluster
+#     selfHeal   -> if someone changes/deletes something by hand with kubectl,
+#                   put it back the way Git says (like a thermostat for config)
+#   finalizer   -> when this Application is deleted, Argo CD first deletes every
+#                  object it created (incl. the Ingress -> so the ALB is removed).
+#                  This is why destroy.sh deletes the Application FIRST.
+#
+# The repo must be PUBLIC (or you must add repo credentials to Argo CD).
+# =============================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: flask-app-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/pratham7781/eks-gitops-cicd.git
+    targetRevision: main
+    path: helm/flask-app
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: flask-app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

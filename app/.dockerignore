@@ -1,0 +1,17 @@
+# .dockerignore - files Docker must NOT send into the build.
+# Like a packing list of what NOT to put in the suitcase: keeps builds fast and
+# stops secrets (.env, .git history) from accidentally ending up inside the image.
+.git
+.gitignore
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+tests/
+*.md
+.env
+.env.*
+Dockerfile
+.dockerignore

@@ -1,0 +1,32 @@
+# .gitignore - files Git must never commit.
+
+# Terraform: local plugin cache, state files (state lives in S3), plans, logs.
+# NOTE: .terraform.lock.hcl IS committed on purpose (pins provider versions).
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets / local config - NEVER commit these
+.env
+.env.*
+*.pem
+kubeconfig*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,47 @@
+# =============================================================================
+# terraform-ci.yml - checks Terraform code quality on every change to terraform/
+#   fmt -check  -> code is formatted the standard way
+#   validate    -> syntax + references are correct (no AWS access needed;
+#                  -backend=false means we do not touch the S3 state)
+# Runs once per stack (bootstrap, eks) using a matrix.
+# =============================================================================
+name: terraform-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "terraform/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: fmt + validate (${{ matrix.stack }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [bootstrap, eks]
+    defaults:
+      run:
+        working-directory: terraform/${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform init (no backend)
+        run: terraform init -backend=false -input=false
+
+      - name: terraform validate
+        run: terraform validate

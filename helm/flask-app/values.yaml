@@ -1,0 +1,91 @@
+# =============================================================================
+# values.yaml - DEFAULT settings for the chart (safe for any environment).
+# Environment files (values-dev.yaml) override only what is different.
+# Analogy: values.yaml is the standard recipe; values-dev.yaml is a sticky note
+# saying "for the dev kitchen, use this brand of flour".
+# =============================================================================
+
+# Used ONLY when autoscaling.enabled = false. With HPA on, the HPA owns the
+# replica count (otherwise ArgoCD and the HPA would fight over the number).
+replicaCount: 2
+
+image:
+  # Overwritten by CI in values-dev.yaml with your real ECR URL + git SHA tag.
+  repository: replace-me
+  tag: "replace-me"
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+
+# Port the container listens on (gunicorn binds 8080 in the Dockerfile).
+containerPort: 8080
+
+# Extra environment variables for the container: { NAME: value }
+env: {}
+
+service:
+  # ClusterIP = reachable only INSIDE the cluster. The ALB (via Ingress) is
+  # the only public entry point.
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  # "alb" = handled by the AWS Load Balancer Controller (creates a real AWS ALB)
+  className: alb
+  annotations: {}
+  # Empty host = accept any hostname (we use the raw ALB DNS name, no domain).
+  host: ""
+  path: /
+  pathType: Prefix
+
+# Requests = what the scheduler RESERVES for the pod (a table booking).
+# Limits   = the most it may use (the bill ceiling). Over the memory limit = killed (OOMKilled).
+# HPA CPU % is measured against the REQUEST, so requests are required for HPA.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 60
+
+# Probes = Kubernetes "health checks".
+# readiness: "can this pod take customers right now?" No -> removed from Service/ALB.
+# liveness:  "is this pod stuck/frozen?"             No -> container is restarted.
+probes:
+  readiness:
+    path: /health
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 2
+    failureThreshold: 3
+  liveness:
+    path: /health
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 2
+    failureThreshold: 3
+
+# Pod-level security: must run as our non-root user 10001 from the Dockerfile.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+# Container-level security: no privilege escalation, read-only filesystem,
+# drop every Linux capability. Writable /tmp is provided by an emptyDir volume.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]

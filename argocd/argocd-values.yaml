@@ -1,0 +1,26 @@
+# =============================================================================
+# argocd-values.yaml - Helm values for Argo CD (chart: argo/argo-cd).
+#
+# Argo CD = a robot that lives INSIDE the cluster and keeps it identical to Git.
+# Every 60s it compares "what Git says" with "what is running". If they differ,
+# it fixes the cluster (sync). Git is the boss; nobody needs kubectl access.
+# =============================================================================
+configs:
+  params:
+    # Serve the UI over plain HTTP. OK ONLY because we reach it through
+    # "kubectl port-forward" (an encrypted tunnel to your laptop) and never
+    # expose it publicly. Avoids self-signed certificate warnings.
+    server.insecure: true
+  cm:
+    # How often Argo CD checks Git for changes (default ~3 min). 60s = faster demo.
+    timeout.reconciliation: 60s
+
+# Features we do not need for this project (saves CPU/memory on 2 small nodes).
+dex:
+  enabled: false        # SSO login - we use the built-in admin user
+notifications:
+  enabled: false        # Slack/email notifications
+
+server:
+  service:
+    type: ClusterIP     # not public - access via port-forward only

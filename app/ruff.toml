@@ -1,0 +1,11 @@
+# ruff.toml - settings for Ruff, a very fast Python linter.
+# A linter is a spell-checker for code: it catches unused imports, undefined names
+# and risky patterns BEFORE the code ever runs. CI fails if Ruff finds a problem.
+line-length = 100
+target-version = "py312"
+
+[lint]
+# E/W = style errors/warnings (pycodestyle)
+# F   = real bugs such as undefined names or unused imports (pyflakes)
+# B   = common bug patterns (flake8-bugbear)
+select = ["E", "W", "F", "B"]

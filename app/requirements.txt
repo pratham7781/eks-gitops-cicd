@@ -1,0 +1,4 @@
+# requirements.txt - libraries the app needs at RUNTIME. These go INTO the Docker image.
+# Ranges like >=3.1,<4.0 pick up bug/security fixes but block breaking major versions.
+Flask>=3.1,<4.0
+gunicorn>=23.0,<26.0

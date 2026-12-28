@@ -1,4 +1,3 @@
-# -----------------------------------------------------------------------------
 # versions.tf (eks stack)
 # Same S3 bucket as Project 1, but a DIFFERENT key (folder) for this stack.
 # This stack is the EXPENSIVE one: create it at the start of a session and
@@ -15,7 +14,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "tfstate-pratham-91827"
+    bucket       = "tfstate-pratham-91827"
     key          = "project2/eks/terraform.tfstate"
     region       = "ap-south-1"
     encrypt      = true

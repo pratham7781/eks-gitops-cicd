@@ -1,10 +1,3 @@
-# =============================================================================
-# terraform-ci.yml - checks Terraform code quality on every change to terraform/
-#   fmt -check  -> code is formatted the standard way
-#   validate    -> syntax + references are correct (no AWS access needed;
-#                  -backend=false means we do not touch the S3 state)
-# Runs once per stack (bootstrap, eks) using a matrix.
-# =============================================================================
 name: terraform-ci
 
 on:
@@ -12,36 +5,61 @@ on:
     branches: [main]
     paths:
       - "terraform/**"
+      - ".tflint.hcl"
       - ".github/workflows/terraform-ci.yml"
+
   pull_request:
     branches: [main]
     paths:
       - "terraform/**"
+      - ".tflint.hcl"
+      - ".github/workflows/terraform-ci.yml"
 
 permissions:
   contents: read
 
 jobs:
   validate:
-    name: fmt + validate (${{ matrix.stack }})
+    name: lint + validate + scan (${{ matrix.stack }})
     runs-on: ubuntu-latest
+
     strategy:
       fail-fast: false
       matrix:
         stack: [bootstrap, eks]
+
     defaults:
       run:
         working-directory: terraform/${{ matrix.stack }}
+
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: hashicorp/setup-terraform@v3
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
 
-      - name: terraform fmt
+      - name: Check Terraform formatting
         run: terraform fmt -check -recursive -diff
 
-      - name: terraform init (no backend)
+      - name: Initialize Terraform without backend
         run: terraform init -backend=false -input=false
 
-      - name: terraform validate
+      - name: Validate Terraform
         run: terraform validate
+
+      - name: Set up TFLint
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6
+
+      - name: Run TFLint
+        run: |
+          tflint --init --config "$GITHUB_WORKSPACE/.tflint.hcl"
+          tflint --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
+
+      - name: Checkov security scan
+        uses: bridgecrewio/checkov-action@094c149ca280ac4d3a19155f44f6bcd46ee14724 # v12
+        with:
+          directory: terraform/${{ matrix.stack }}
+          framework: terraform
+          soft_fail: true
+          quiet: true

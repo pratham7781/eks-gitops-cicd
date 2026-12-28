@@ -1,4 +1,3 @@
-# -----------------------------------------------------------------------------
 # versions.tf (bootstrap stack)
 # Pins the Terraform + AWS provider versions and tells Terraform WHERE to keep
 # its state file (the "memory" of what it built).
@@ -21,7 +20,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "tfstate-pratham-91827"
+    bucket       = "tfstate-pratham-91827"
     key          = "project2/bootstrap/terraform.tfstate"
     region       = "ap-south-1"
     encrypt      = true

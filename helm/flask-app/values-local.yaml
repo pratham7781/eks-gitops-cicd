@@ -1,0 +1,17 @@
+# Local Kubernetes configuration
+
+image:
+  repository: flask-gitops-app
+  tag: "local"
+  pullPolicy: Never
+
+replicaCount: 2
+
+env:
+  ENVIRONMENT: local
+
+ingress:
+  enabled: false
+
+autoscaling:
+  enabled: false

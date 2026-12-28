@@ -8,12 +8,10 @@
 # that commit - ArgoCD then deploys the previous tag.
 # =============================================================================
 image:
-  repository: "<ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/flask-gitops-app"
-  tag: "replace-me"
-
+  repository: "740314716637.dkr.ecr.ap-south-1.amazonaws.com/flask-gitops-app"
+  tag: "a99e4ae"
 env:
   ENVIRONMENT: dev
-
 ingress:
   enabled: true
   className: alb
@@ -27,7 +25,6 @@ ingress:
     alb.ingress.kubernetes.io/healthcheck-path: /health
     alb.ingress.kubernetes.io/success-codes: "200"
     alb.ingress.kubernetes.io/tags: Project=eks-gitops-cicd,Environment=dev
-
 autoscaling:
   enabled: true
   minReplicas: 2

@@ -9,7 +9,7 @@
 # =============================================================================
 image:
   repository: "740314716637.dkr.ecr.ap-south-1.amazonaws.com/flask-gitops-app"
-  tag: "a99e4ae"
+  tag: "96f7111"
 env:
   ENVIRONMENT: dev
 ingress:

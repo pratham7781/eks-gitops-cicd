@@ -13,7 +13,7 @@ image:
   tag: "local"
   pullPolicy: Never
 
-replicaCount: 2
+replicaCount: 1
 
 env:
   ENVIRONMENT: local

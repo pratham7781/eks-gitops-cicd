@@ -29,3 +29,8 @@ These must never change after the first deploy (Kubernetes forbids it).
 app.kubernetes.io/name: {{ include "flask-app.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{/* Name of the ServiceAccount the pods run as (must match the Pod Identity association). */}}
+{{- define "flask-app.serviceAccountName" -}}
+{{- default (include "flask-app.fullname" .) .Values.serviceAccount.name }}
+{{- end }}

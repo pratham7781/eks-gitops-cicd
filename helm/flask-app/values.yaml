@@ -21,7 +21,19 @@ nameOverride: ""
 containerPort: 8080
 
 # Extra environment variables for the container: { NAME: value }
+# AI settings (AI_MODE, BEDROCK_MODEL_ID, ...) are set per environment in
+# values-dev.yaml / values-local.yaml. Default AI_MODE in the app = mock (free).
 env: {}
+
+# The ServiceAccount = the pod's identity inside Kubernetes. EKS Pod Identity maps
+# THIS service account (namespace flask-app, name flask-app) to an IAM role that
+# may call Bedrock - so the pod gets AWS permissions without any stored keys.
+# The name MUST match the Pod Identity association in terraform/eks/bedrock-iam.tf.
+serviceAccount:
+  create: true
+  # Empty = use the chart name ("flask-app")
+  name: ""
+  annotations: {}
 
 service:
   # ClusterIP = reachable only INSIDE the cluster. The ALB (via Ingress) is
@@ -42,13 +54,14 @@ ingress:
 # Requests = what the scheduler RESERVES for the pod (a table booking).
 # Limits   = the most it may use (the bill ceiling). Over the memory limit = killed (OOMKilled).
 # HPA CPU % is measured against the REQUEST, so requests are required for HPA.
+# boto3 (the AWS SDK) adds ~30-40 MB per gunicorn worker, so memory is sized for it.
 resources:
   requests:
     cpu: 100m
-    memory: 128Mi
+    memory: 192Mi
   limits:
     cpu: 500m
-    memory: 256Mi
+    memory: 384Mi
 
 autoscaling:
   enabled: true

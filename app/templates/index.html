@@ -1,0 +1,113 @@
+<!--
+  index.html - the chat page. Flask (Jinja2) fills in the double-curly-brace values
+  below and auto-escapes them.
+  The JavaScript sends the question to POST /api/ask and shows the answer.
+  SECURITY: answers are inserted with textContent (never innerHTML), so even if
+  the AI returned HTML or a <script>, the browser shows it as plain text (no XSS).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ message }}</title>
+  <style>
+    :root { --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5f6b7a;
+            --accent: #0f766e; --border: #dde2e8; --user: #e6f4f1; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --bg: #11151c; --card: #1a2029; --text: #e6e9ee;
+              --muted: #9aa5b4; --accent: #2dd4bf; --border: #2c3542; --user: #183a36; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+           background: var(--bg); color: var(--text); }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+    h1 { font-size: 1.5rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 20px; }
+    #chat { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 16px; min-height: 280px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { padding: 10px 14px; border-radius: 10px; line-height: 1.5; white-space: pre-wrap; }
+    .user { background: var(--user); align-self: flex-end; max-width: 85%; }
+    .bot { border: 1px solid var(--border); align-self: flex-start; max-width: 95%; }
+    .meta { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+    form { display: flex; gap: 8px; margin-top: 12px; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text); font-size: 1rem; }
+    button { padding: 12px 18px; border: 0; border-radius: 8px; background: var(--accent);
+             color: #fff; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    footer { color: var(--muted); font-size: 0.8rem; margin-top: 16px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>{{ message }}</h1>
+  <p class="sub">Ask me about AWS, Docker, Kubernetes, CI/CD or Terraform.</p>
+
+  <div id="chat" aria-live="polite">
+    <div class="msg bot">Hi! Try: "What is a Kubernetes pod?" or "Why use a NAT Gateway?"</div>
+  </div>
+
+  <form id="ask-form">
+    <input id="question" maxlength="500" placeholder="Type your question..." autocomplete="off" required>
+    <button id="send" type="submit">Ask</button>
+  </form>
+
+  <footer>
+    version {{ version }} &middot; pod {{ hostname }} &middot; AI mode: {{ mode }}
+    &middot; env: {{ environment }}
+  </footer>
+</main>
+
+<script>
+  const form = document.getElementById("ask-form");
+  const input = document.getElementById("question");
+  const button = document.getElementById("send");
+  const chat = document.getElementById("chat");
+
+  // Adds one chat bubble. textContent = safe: shown as text, never run as HTML.
+  function addMessage(text, cls, metaText) {
+    const div = document.createElement("div");
+    div.className = "msg " + cls;
+    div.textContent = text;
+    if (metaText) {
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = metaText;
+      div.appendChild(meta);
+    }
+    chat.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth" });
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+    addMessage(question, "user");
+    input.value = "";
+    button.disabled = true;
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const u = data.usage || {};
+        addMessage(data.answer, "bot",
+          `model: ${data.model} · tokens in/out: ${u.inputTokens}/${u.outputTokens} · pod: ${data.hostname}`);
+      } else {
+        addMessage(data.error || "Something went wrong.", "bot", `HTTP ${res.status}`);
+      }
+    } catch (err) {
+      addMessage("Could not reach the server. Is it running?", "bot");
+    } finally {
+      button.disabled = false;
+      input.focus();
+    }
+  });
+</script>
+</body>
+</html>

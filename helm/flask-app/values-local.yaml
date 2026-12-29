@@ -1,5 +1,13 @@
-# Local Kubernetes configuration
-
+# =============================================================================
+# values-local.yaml - settings for Docker Desktop Kubernetes on your laptop.
+# Used ONLY for learning/practice. EKS uses values-dev.yaml instead.
+#
+# Differences from dev:
+#   - image comes from your laptop's Docker, not from ECR (pullPolicy Never)
+#   - no Ingress (no AWS load balancer on a laptop) - use port-forward
+#   - no HPA (autoscaling) - fixed replica count instead
+#   - AI_MODE mock: fake AI answers (no AWS credentials inside the local cluster)
+# =============================================================================
 image:
   repository: flask-gitops-app
   tag: "local"
@@ -9,6 +17,7 @@ replicaCount: 2
 
 env:
   ENVIRONMENT: local
+  AI_MODE: mock
 
 ingress:
   enabled: false

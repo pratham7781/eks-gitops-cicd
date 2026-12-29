@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: flask-app-local
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/pratham7781/eks-gitops-cicd.git
+    targetRevision: main
+    path: helm/flask-app
+
+    helm:
+      releaseName: flask-app
+      valueFiles:
+        - values-local.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: flask-app
+
+  syncPolicy:
+    automated:
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
